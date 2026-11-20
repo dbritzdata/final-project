@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+
+    <h5 class="text-center theme-heading mb-3">Houses currently on the market</h5>
+
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Address</th>
+          <th>Country</th>
+          <th>Asking Price</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% houses.forEach((house) => 
+        { %>
+          <tr class="house-row" onclick="window.location='/house/<%= house.id %>/bids'">
+            <td><%= house.address %></td>
+            <td><%= house.country %></td>
+            <td class="<%= house.price >= 500000 ? 'text-danger' : '' %>">
+              $<%= house.price.toLocaleString() %>
+            </td>
+            <td class="text-end" onclick="event.stopPropagation();">
+              <a href="/house/<%= house.id %>/delete" class="btn btn-danger">Delete</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <a href="/house/add" class="btn btn-primary mt-2">Add</a>
+  </div>
+</body>
+</html>
