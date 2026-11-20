@@ -10,6 +10,6 @@ const PORT = process.env.PORT || 4000;
 app.use(morgan("tiny"));
 app.use(express.static(path.join(__dirname, "/public/")));
 
-app.listen(PORT, () => {
-  debug(`listening on port ${chalk.blue(PORT)}`);
+app.listen("4000", () => {
+console.log("listening on port 4000");
 });
