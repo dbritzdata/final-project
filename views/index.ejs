@@ -14,18 +14,19 @@
       <tbody>
         <% houses.forEach((house) => 
         { %>
-          <tr class="house-row" onclick="window.location='/house/<%= house.id %>/bids'">
-            <td><%= house.address %></td>
-            <td><%= house.country %></td>
-            <td class="<%= house.price >= 500000 ? 'text-danger' : '' %>">
-              $<%= house.price.toLocaleString() %>
+          <tr class="house-row" onclick="window.location='/house/<%= house._id %>/bids'">
+            <td><%= house.houseInfo.address.street %></td>
+            <td><%= house.houseInfo.address.country %></td>
+            <td class="<%= house.houseInfo.askingPrice >= 500000 ? 'text-danger' : '' %>">
+              $<%= house.houseInfo.askingPrice.toLocaleString() %>
             </td>
             <td class="text-end" onclick="event.stopPropagation();">
-              <a href="/house/<%= house.id %>/delete" class="btn btn-danger">Delete</a>
+              <a href="/house/<%= house._id %>/delete" class="btn btn-danger">Delete</a>
             </td>
           </tr>
         <% }) %>
       </tbody>
+     
     </table>
 
     <a href="/house/add" class="btn btn-primary mt-2">Add</a>
