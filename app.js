@@ -20,7 +20,7 @@ app.set('view engine', 'ejs');
 app.use(morgan('tiny'));
 app.use(express.static(path.join(__dirname, 'public')));
 
-//Database connection
+// Database connection
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error('MongoDB connection error:', err));
@@ -33,44 +33,74 @@ const bids =
   { id: 3, bidder: 'Roland', amount: 203000 },
 ];
 
-//Route for displaying all houses: renders views/index.ejs
+// Route for displaying all houses: renders views/index.ejs
 app.get('/', async function (req, res)
 {
   const houses = await House.find();
-  console.log('Database:', mongoose.connection.name, '| Collection:', House.collection.name);
-  console.log('Found count:', houses.length);
   res.render('index', { houses });
 });
 
-//Route for adding a house: renders views/add-house.ejs
-app.get('/house/add', function (req, res) 
+// Route to insert a hardcoded test house into MongoDB and reload the home page
+app.get('/house/add', async function (req, res)
 {
-  res.redirect('/');  //Temporarily redirect to home page, since we don't have a database to delete from
+  try
+  {
+    // Build a new House document with houseInfo.image explicitly set to null
+    const newHouse = new House(
+    {
+      houseInfo:
+      {
+        address:
+        {
+          street: '742 Evergreen Terrace',
+          city: 'Spokane',
+          state: 'WA',
+          zip: '99201',
+          country: 'USA'
+        },
+        description: 'Charming two-story family home with updated kitchen.',
+        askingPrice: 385000,
+        image: null
+      },
+      bids: []
+    });
+
+    // Save the new house document to the Housing collection
+    await newHouse.save();
+
+    // Redirect back to the default route so the updated list renders
+    res.redirect('/');
+  }
+  catch (err)
+  {
+    console.error('Error adding house:', err);
+    res.status(500).send('Error adding house');
+  }
 });
 
-//Route for deleting a house: redirects to the home page
+// Route for deleting a house: redirects to the home page
 app.get('/house/:houseId/delete', function (req, res) 
 {
-  res.redirect('/'); //Temporarily redirect to home page, since we don't have a database to delete from
+  res.redirect('/'); // Temporarily redirect to home page, since we don't have a database to delete from
 });
 
-//Route for displaying bids for a specific house: renders views/bids.ejs
+// Route for displaying bids for a specific house: renders views/bids.ejs
 app.get('/house/:houseId/bids', function (req, res) 
 {
   // const houseId = Number(req.params.houseId);
   // const house = houses.find((h) => h._id === houseId) || houses[0];
   // res.render('bids', { house, bids });
-  res.redirect('/'); //Temporarily redirect to home page, 
+  res.redirect('/'); // Temporarily redirect to home page
 });
 
-//Route for adding bids: Add a bid to a house and redirect to that house's bids page
+// Route for adding bids: Add a bid to a house and redirect to that house's bids page
 app.get('/house/:houseId/bid/add', function (req, res) 
 {
   const { houseId } = req.params;
   res.redirect(`/house/${houseId}/bids`);
 });
 
-//Route for deleting a bid: Delete a bid from a house and redirect to that house's bids page
+// Route for deleting a bid: Delete a bid from a house and redirect to that house's bids page
 app.get('/house/:houseId/bid/:bidId/delete', function (req, res) 
 {
   const { houseId } = req.params;
