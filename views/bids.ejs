@@ -3,15 +3,18 @@
     <div class="row mt-4">
       <!-- Left column: House photo -->
       <div class="col-md-6">
-        <img src="/images/277667.jpeg" alt="House" class="img-fluid" 
-        
-        />
+        <% if (house.houseInfo.image) 
+        { %>
+          <img src="/images/<%= house.houseInfo.image %>" alt="House image" class="img-fluid rounded">
+        <% } else { %>
+          <img src="/images/photonotfound.jpeg" alt="Photo not found" class="img-fluid rounded">
+        <%}%>
       </div>
 
       <div class="col-md-6">
         <h5 class="mb-1"><%= house.houseInfo.address.country %></h5>
         <h3 class="mb-2"><%= house.houseInfo.address.street %></h3>
-        <h3 class="theme-heading mb-3">$<%= house.houseInfo.askingPrice.toLocaleString() %></h3>
+        <h3 class="theme-heading mb-3">$<%= (house.houseInfo.askingPrice || 0).toLocaleString() %></h3>
         <p class="mb-4"><%= house.houseInfo.description %></p>
 
         <table class="table table-hover align-middle">

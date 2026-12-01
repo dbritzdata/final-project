@@ -2,6 +2,8 @@ require('dotenv').config();
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
+
+
 const mongoose = require('mongoose');
 const express = require('express');
 const chalk = require('chalk');
@@ -79,18 +81,32 @@ app.get('/house/add', async function (req, res)
 });
 
 // Route for deleting a house: redirects to the home page
-app.get('/house/:houseId/delete', function (req, res) 
+app.get('/house/:houseId/delete', async function (req, res)
 {
-  res.redirect('/'); // Temporarily redirect to home page, since we don't have a database to delete from
+  try
+  {
+    await House.findByIdAndDelete(req.params.houseId);
+    res.redirect('/');
+  }
+  catch (err)
+  {
+    console.error('Error deleting house:', err);
+    res.status(500).send('Error deleting house');
+  }
 });
 
 // Route for displaying bids for a specific house: renders views/bids.ejs
-app.get('/house/:houseId/bids', function (req, res) 
+app.get('/house/:houseId/bids', async function (req, res) 
 {
-  // const houseId = Number(req.params.houseId);
-  // const house = houses.find((h) => h._id === houseId) || houses[0];
-  // res.render('bids', { house, bids });
-  res.redirect('/'); // Temporarily redirect to home page
+  try
+  {
+    const house = await House.findById(req.params.houseId);
+    res.render('bids', { house: house, bids: house.bids || [] });
+  } catch (err)
+  {
+    console.error('Error fetching house:', err);
+    res.status(500).send('Error fetching house');
+  }
 });
 
 // Route for adding bids: Add a bid to a house and redirect to that house's bids page
