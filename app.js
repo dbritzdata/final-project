@@ -96,9 +96,17 @@ app.get('/house/:houseId/delete', async function (req, res)
 });
 
 // Route for displaying bids for a specific house: renders views/bids.ejs
-app.get('/house/:houseId/bids', function (req, res) 
+app.get('/house/:houseId/bids', async function (req, res) 
 {
-  res.redirect('/'); // Temporarily redirect to home page
+  try
+  {
+    const house = await House.findById(req.params.houseId);
+    res.render('bids', { house: house, bids: house.bids || [] });
+  } catch (err)
+  {
+    console.error('Error fetching house:', err);
+    res.status(500).send('Error fetching house');
+  }
 });
 
 // Route for adding bids: Add a bid to a house and redirect to that house's bids page
