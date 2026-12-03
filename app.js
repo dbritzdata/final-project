@@ -6,13 +6,15 @@ dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 const mongoose = require('mongoose');
 const express = require('express');
+const app=express();
+// Parse URL-encoded form data so req.body is populated
+app.use(express.urlencoded({ extended: true }));
 const chalk = require('chalk');
 const debug = require('debug')('app');
 const morgan = require('morgan');
 const path = require('path');
 const House = require('./models/House');
 
-const app = express();
 const PORT = process.env.PORT || 4000;
 
 // Tell Express to use EJS templates inside the "views" folder
@@ -101,6 +103,7 @@ app.get('/house/:houseId/bids', async function (req, res)
   try
   {
     const house = await House.findById(req.params.houseId);
+    console.log('BIDS DATA:', house.bids);
     res.render('bids', { house: house, bids: house.bids || [] });
   } catch (err)
   {
@@ -121,6 +124,25 @@ app.get('/house/:houseId/bid/:bidId/delete', function (req, res)
 {
   const { houseId } = req.params;
   res.redirect(`/house/${houseId}/bids`);
+});
+
+app.post('/house/:houseId/bid/add', async function (req, res)
+{
+  const { houseId } = req.params;
+  const { name, amount } = req.body;
+
+  try
+  {
+    const house = await House.findById(houseId);
+    house.bids.push({ name, amount });
+    await house.save();
+    res.redirect(`/house/${houseId}/bids`);
+  }
+  catch (err)
+  {
+    console.error('Error adding bid:', err);
+    res.status(500).send('Error adding bid');
+  }
 });
 
 app.listen(PORT, () => {

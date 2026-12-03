@@ -14,6 +14,12 @@
       <div class="col-md-6">
         <h5 class="mb-1"><%= house.houseInfo.address.country %></h5>
         <h3 class="mb-2"><%= house.houseInfo.address.street %></h3>
+        <% if (house.houseInfo.address.state && house.houseInfo.address.zip) 
+        { %>
+          <h3 class="mb-2"><%= house.houseInfo.address.city %>, <%= house.houseInfo.address.state %> <%= house.houseInfo.address.zip %></h3>
+        <% } else { %>
+          <h3 class="mb-2"><%= house.houseInfo.address.city %></h3>
+        <% } %>
         <h3 class="theme-heading mb-3">$<%= (house.houseInfo.askingPrice || 0).toLocaleString() %></h3>
         <p class="mb-4"><%= house.houseInfo.description %></p>
 
@@ -39,16 +45,19 @@
           </tbody>
         </table>
 
-        <div class="row g-2 align-items-center mt-2">
-          <div class="col-5">
-            <input type="text" class="form-control" placeholder="Bidder" />
+        <form action="/house/<%= house._id %>/bid/add" method="POST">
+          <div class="row g-2 align-items-center mt-2">
+            <div class="col-5">
+              <input type="text" name="name" class="form-control" placeholder="Bidder" required />
+            </div>
+            <div class="col-5">
+              <input type="number" name="amount" class="form-control" value="0" required />
+            </div>
+            <div class="col-2 text-end">
+              <button type="submit" class="btn btn-primary">Add</button>
+            </div>
           </div>
-          <div class="col-5">
-            <input type="number" class="form-control" value="0" />
-          </div>
-          <div class="col-2 text-end">
-            <a href="/house/add" class="btn btn-primary">Add</a>
-          </div>
+        </form>
         </div>
       </div>
     </div>
