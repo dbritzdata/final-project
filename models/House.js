@@ -19,7 +19,7 @@ const houseSchema = new mongoose.Schema(
   bids:
   [
     {
-      bidder: String,
+      name: String,
       amount: Number
     }
   ]
