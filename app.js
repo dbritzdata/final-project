@@ -29,13 +29,14 @@ mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Temporary sample bids (matching the Bids screenshot)
+/* Temporary sample bids (matching the Bids screenshot)
 const bids = 
 [
   { id: 1, bidder: 'Sonia Reading', amount: 200000 },
   { id: 2, bidder: 'Dick Johnson', amount: 202400 },
   { id: 3, bidder: 'Roland', amount: 203000 },
 ];
+*/
 
 // Route for displaying all houses: renders views/index.ejs
 app.get('/', async function (req, res)
@@ -103,7 +104,6 @@ app.get('/house/:houseId/bids', async function (req, res)
   try
   {
     const house = await House.findById(req.params.houseId);
-    console.log('BIDS DATA:', house.bids);
     res.render('bids', { house: house, bids: house.bids || [] });
   } catch (err)
   {
@@ -112,21 +112,62 @@ app.get('/house/:houseId/bids', async function (req, res)
   }
 });
 
-// Route for adding bids: Add a bid to a house and redirect to that house's bids page
-app.get('/house/:houseId/bid/add', function (req, res) 
+/*app.get('/house/:houseId/bid/add', function (req, res) 
 {
   const { houseId } = req.params;
   res.redirect(`/house/${houseId}/bids`);
 });
+*/
+
+// Route for adding bids: Add a bid to a house and redirect to that house's bids page
+app.post('/house/:houseId/bid/add', async function (req, res)
+{
+  const { houseId } = req.params;
+  const { name, amount } = req.body;
+
+  try
+  {
+    const house = await House.findById(houseId);
+    house.bids.push({ name, amount });
+    await house.save();
+    res.redirect(`/house/${houseId}/bids`);
+  }
+  catch (err)
+  {
+    console.error('Error adding bid:', err);
+    res.status(500).send('Error adding bid');
+  }
+});
+
 
 // Route for deleting a bid: Delete a bid from a house and redirect to that house's bids page
-app.get('/house/:houseId/bid/:bidId/delete', function (req, res) 
+app.get('/house/:houseId/bid/:bidId/delete', async function (req, res) 
 {
-  const { houseId } = req.params;
+  const { houseId, bidId } = req.params;
+
+  try
+  {
+  // 1. Retrieve the house using the house id passed via the route
+    const house = await House.findById(houseId);
+    // 2. Delete the bid using the bid id passed via the route
+    house.bids.pull(bidId);
+    // 3. Perform a save against the house model to update the house
+    await house.save();
+    // Redirect back to that house's bids page
+    res.redirect(`/house/${houseId}/bids`);
+  }
+  catch (err)
+  {
+    console.error('Error deleting bid:', err);
+    res.status(500).send('Error deleting bid');
+  }
   res.redirect(`/house/${houseId}/bids`);
 });
 
-app.post('/house/:houseId/bid/add', async function (req, res)
+
+
+
+app.get('/house/:houseId/bid/add', async function (req, res)
 {
   const { houseId } = req.params;
   const { name, amount } = req.body;
