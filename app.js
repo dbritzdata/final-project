@@ -1,4 +1,5 @@
 require('dotenv').config();
+
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
@@ -13,6 +14,19 @@ const chalk = require('chalk');
 const debug = require('debug')('app');
 const morgan = require('morgan');
 const path = require('path');
+const multer = require('multer');
+const storage = multer.diskStorage
+({
+  destination: function (req, file, cb) {
+    cb(null, path.join(__dirname, 'public/images'));
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + path.extname(file.originalname));
+  }
+});
+const upload = multer({ storage });
+
+
 const House = require('./models/House');
 
 const PORT = process.env.PORT || 4000;
@@ -44,35 +58,43 @@ app.get('/', async function (req, res)
   res.render('index', { houses });
 });
 
-// Route to insert a hardcoded test house into MongoDB and reload the home page
-app.get('/house/add', async function (req, res)
+
+// Route for displaying the form to add a new house: renders views/add-house.ejs
+app.get('/house/add', function (req, res)
+{
+  console.log('hit /house/add');
+  res.render('add-house');
+});
+
+//Route for handling the form submission to add a new house: redirects to the home page
+app.post('/house/add', upload.single('image'),  async function (req, res)
 {
   try
   {
-    // Build a new House document with houseInfo.image explicitly set to null
     const newHouse = new House(
     {
       houseInfo:
       {
         address:
         {
-          street: '742 Evergreen Terrace',
-          city: 'Spokane',
-          state: 'WA',
-          zip: '99201',
-          country: 'USA'
+          street: req.body.street,
+          city: req.body.city,
+          state: req.body.state,
+          zip: req.body.zip,
+          country: req.body.country
         },
-        description: 'Charming two-story family home with updated kitchen.',
-        askingPrice: 385000,
-        image: null
+        description: req.body.description,
+        bedrooms: req.body.bedrooms,
+        bathrooms: req.body.bathrooms,
+        sqft: req.body.sqft,
+        askingPrice: req.body.askingPrice,
+        status: req.body.status,
+        image: req.file ? `req.file.filename` : null
       },
       bids: []
     });
 
-    // Save the new house document to the Housing collection
     await newHouse.save();
-
-    // Redirect back to the default route so the updated list renders
     res.redirect('/');
   }
   catch (err)
@@ -81,6 +103,12 @@ app.get('/house/add', async function (req, res)
     res.status(500).send('Error adding house');
   }
 });
+
+
+
+
+
+
 
 // Route for deleting a house: redirects to the home page
 app.get('/house/:houseId/delete', async function (req, res)
@@ -103,7 +131,6 @@ app.get('/house/:houseId/bids', async function (req, res)
   try
   {
     const house = await House.findById(req.params.houseId);
-    console.log('BIDS DATA:', house.bids);
     res.render('bids', { house: house, bids: house.bids || [] });
   } catch (err)
   {
@@ -144,6 +171,14 @@ app.post('/house/:houseId/bid/add', async function (req, res)
     res.status(500).send('Error adding bid');
   }
 });
+
+
+
+
+
+
+
+
 
 app.listen(PORT, () => {
   debug(`listening on port ${chalk.green(PORT)}`);

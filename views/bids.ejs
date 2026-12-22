@@ -3,12 +3,9 @@
     <div class="row mt-4">
       <!-- Left column: House photo -->
       <div class="col-md-6">
-        <% if (house.houseInfo.image) 
-        { %>
-          <img src="/images/<%= house.houseInfo.image %>" alt="House image" class="img-fluid rounded">
-        <% } else { %>
-          <img src="/images/photonotfound.jpeg" alt="Photo not found" class="img-fluid rounded">
-        <%}%>
+        <% if (house.houseInfo.image) { %>
+          <img src="/images/<%= house.houseInfo.image %>" alt="House photo" class="img-fluid" />
+        <% } %>
       </div>
 
       <div class="col-md-6">
