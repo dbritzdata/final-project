@@ -2,3 +2,4 @@ node_modules/
 atlas-credentials-database.env
 .env
 views/*.ejs.js
+git 
