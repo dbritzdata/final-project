@@ -1,55 +1,122 @@
-<card%- include('partials/header') %>
+<%- include('partials/header') %>
 
-    <div class="row mt-4">
-      <div class="col-md-6">
-        <card class="card-body">
-            <h2 class="card-title"><h2>Edit House</h2>
-                <form action="/house/<%= house._id %>/edit" method="POST" enctype="multipart/form-data">
-                    <div class="mb-3">
-                    <label for="image" class="form-label">Upload house image:</label>
-                     <input type="file" name="image" class="form-control" id="image" accept=".jpg,.jpeg,.png,.gif" />
-                    </div><br/>
-                    <label for="street" class="form-label" >Street</label>
-                    <input type="text" name="street" class="form-control" id="street" 
-                        value="<%= house.houseInfo.address.street %>" required /><br/>
+<div class="row mt-4">
+  <div class="col-md-9 col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="card-title mb-3">Edit House</h2>
+        <form action="/house/<%= house._id %>/edit" method="POST" enctype="multipart/form-data">
+          <table class="table table-borderless align-middle mb-0">
+            <tbody>
+              <tr>
+                <th scope="row" style="width: 22%;">
+                    <label for="image" class="form-label mb-0">House Image</label>
+                </th>
+                <% if (house.houseInfo.image) { %>
+                    <div class="mb-2">
+                    <img src="/images/<%= house.houseInfo.image %>" alt="Current house photo" class="img-thumbnail" style="max-height: 120px;" />
+                    </div>
+                <% } %>
+                <td>
+                  <input type="file" name="image" class="form-control" id="image" accept=".jpg,.jpeg,.png,.gif" />
+                </td>
+              </tr>
 
-                    <label for="city" class="form-label">City</label>
-                    <input type="text" name="city" class="form-control" id="city" 
-                        value="<%= house.houseInfo.address.city %>" required /><br/>
-                    <label for="state" class="form-label">State</label>
-                    <input type="text" name="state" class="form-control" id="state" 
-                        value="<%= house.houseInfo.address.state %>" /><br/>
-                    <label for="zip" class="form-label">Zip Code</label>
-                    <input type="text" name="zip" class="form-control" id="zip" 
-                        value="<%= house.houseInfo.address.zip %>" /><br/>
-                    <label for="country" class="form-label">Country</label>
-                    <input type="text" name="country" class="form-control" id="country" value="USA" required /><br/>
-                    <label for="bedrooms" class="form-label">Number of Bedrooms</label>
-                    <input type="number" name="bedrooms" class="form-control" id="bedrooms" 
-                    value="<%= house.houseInfo.bedrooms %>" min="1" max="20" required /><br/>
-                    <label for="bathrooms" class="form-label">Number of Bathrooms</label>
-                    <input type="number" name="bathrooms" class="form-control" id="bathrooms" 
-                    value="<%= house.houseInfo.bathrooms %>" min="1" max="8" step="0.5" required /><br/>   
-                    <label for="sqft" class="form-label">Square Feet</label>
-                    <input type="number" name="sqft" class="form-control" id="sqft" min="0" value="<%= house.houseInfo.sqft %>" step="any"/><br/>
-                    <label for="askingPrice" class="form-label">Asking Price</label>
-                    <input type="number" name="askingPrice" class="form-control" id="askingPrice" min="0" value="<%= house.houseInfo.askingPrice %>" step="any" /><br/>
-                </div>
-                <div class="mb-3">
-                    <label for="description" class="form-label">Description</label>
-                    <textarea name="description" class="form-control" id="description"><%= house.houseInfo.description %></textarea>
-                </div>
-                <label for="status" class="form-label">Status</label>
-                <select name="status" id="status" class="form-select">
-                    <option value="For Sale" <%= house.houseInfo.status === 'For Sale' ? 'selected' : '' %>>For Sale</option>
-                    <option value="Pending" <%= house.houseInfo.status === 'Pending' ? 'selected' : '' %>>Pending</option>
-                    <option value="Sold" <%= house.houseInfo.status === 'Sold' ? 'selected' : '' %>>Sold</option>
-                </select>
-                <button type="submit" class="btn btn-primary">Submit</button>
-                <button type="reset" class="btn btn-secondary">Reset</button>
-                <button type="button" class="btn btn-secondary" onclick="window.location='/';">Cancel</button>
-                </form>
+              <tr>
+                <th scope="row">
+                  <label for="street" class="form-label mb-0">Street</label>
+                </th>
+                <td>
+                  <input type="text" name="street" class="form-control" id="street" value="<%= house.houseInfo.address.street %>" required />
+                </td>
+              </tr>
 
-        </card>
+              <tr>
+                <th scope="row">City / State</th>
+                <td>
+                  <div class="row g-2">
+                    <div class="col-sm-8">
+                      <input type="text" name="city" class="form-control" id="city" placeholder="City" aria-label="City" value="<%= house.houseInfo.address.city %>" required />
+                    </div>
+                    <div class="col-sm-4">
+                      <input type="text" name="state" class="form-control" id="state" placeholder="State" aria-label="State" value="<%= house.houseInfo.address.state %>" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <th scope="row">Zip / Country</th>
+                <td>
+                  <div class="row g-2">
+                    <div class="col-sm-4">
+                      <input type="text" name="zip" class="form-control" id="zip" placeholder="Zip Code" aria-label="Zip Code" value="<%= house.houseInfo.address.zip %>" />
+                    </div>
+                    <div class="col-sm-8">
+                      <input type="text" name="country" class="form-control" id="country" value="USA" placeholder="Country" aria-label="Country" required />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <th scope="row">Beds / Baths / Sq Ft</th>
+                <td>
+                  <div class="row g-2">
+                    <div class="col-4">
+                      <label for="bedrooms" class="form-label small text-muted mb-0">Bedrooms</label>
+                      <input type="number" name="bedrooms" class="form-control" id="bedrooms" value="<%= house.houseInfo.bedrooms %>" min="1" max="20" required />
+                    </div>
+                    <div class="col-4">
+                      <label for="bathrooms" class="form-label small text-muted mb-0">Bathrooms</label>
+                      <input type="number" name="bathrooms" class="form-control" id="bathrooms" value="<%= house.houseInfo.bathrooms %>" min="1" max="8" step="0.5" required />
+                    </div>
+                    <div class="col-4">
+                      <label for="sqft" class="form-label small text-muted mb-0">Sq Ft</label>
+                      <input type="number" name="sqft" class="form-control" id="sqft" min="0" value="<%= house.houseInfo.sqft %>" step="any" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <th scope="row">Price / Status</th>
+                <td>
+                  <div class="row g-2">
+                    <div class="col-sm-6">
+                      <label for="askingPrice" class="form-label small text-muted mb-0">Asking Price</label>
+                      <input type="number" name="askingPrice" class="form-control" id="askingPrice" min="0" value="<%= house.houseInfo.askingPrice %>" step="any" />
+                    </div>
+                    <div class="col-sm-6">
+                      <label for="status" class="form-label small text-muted mb-0">Status</label>
+                      <select name="status" id="status" class="form-select">
+                        <option value="For Sale" <%= house.houseInfo.status === 'For Sale' ? 'selected' : '' %>>For Sale</option>
+                        <option value="Pending" <%= house.houseInfo.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                        <option value="Sold" <%= house.houseInfo.status === 'Sold' ? 'selected' : '' %>>Sold</option>
+                      </select>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <th scope="row" class="align-top pt-2">
+                  <label for="description" class="form-label mb-0">Description</label>
+                </th>
+                <td>
+                  <textarea name="description" class="form-control" id="description" rows="2"><%= house.houseInfo.description %></textarea>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Submit</button>
+            <button type="reset" class="btn btn-secondary">Reset</button>
+            <button type="button" class="btn btn-secondary" onclick="window.location='/';">Cancel</button>
+          </div>
+        </form>
       </div>
     </div>
+  </div>
+</div>
