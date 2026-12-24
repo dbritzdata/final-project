@@ -17,9 +17,13 @@
         <% } else { %>
           <h3 class="mb-2"><%= house.houseInfo.address.city %></h3>
         <% } %>
-        <h3 class="theme-heading mb-3">$<%= (house.houseInfo.askingPrice || 0).toLocaleString() %></h3>
+        Asking Price: <h5 class="theme-heading mb-3">$<%= (house.houseInfo.askingPrice || 0).toLocaleString() %></h5>
+        <p><strong>Bedrooms:</strong> <%= house.houseInfo.bedrooms ?? 'N/A' %></p>
+        <p><strong>Bathrooms:</strong> <%= house.houseInfo.bathrooms ?? 0 %></p>
+        <p><strong>Square Feet:</strong> <%= (house.houseInfo.sqft ?? 0).toLocaleString() %></p>
         <p class="mb-4"><%= house.houseInfo.description %></p>
-
+        <a href="/house/<%= house._id %>/edit" class="btn btn-secondary">Edit</a>
+        
         <table class="table table-hover align-middle">
           <thead>
             <tr>
