@@ -1,2 +1,5 @@
 node_modules/
 atlas-credentials-database.env
+.env
+views/*.ejs.js
+final-project.zip

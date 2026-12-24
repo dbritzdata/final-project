@@ -1,4 +1,5 @@
 require('dotenv').config();
+
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
@@ -13,6 +14,19 @@ const chalk = require('chalk');
 const debug = require('debug')('app');
 const morgan = require('morgan');
 const path = require('path');
+const multer = require('multer');
+const storage = multer.diskStorage
+({
+  destination: function (req, file, cb) {
+    cb(null, path.join(__dirname, 'public/images'));
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + path.extname(file.originalname));
+  }
+});
+const upload = multer({ storage });
+
+
 const House = require('./models/House');
 
 const PORT = process.env.PORT || 4000;
@@ -24,19 +38,21 @@ app.set('view engine', 'ejs');
 app.use(morgan('tiny'));
 app.use(express.static(path.join(__dirname, 'public')));
 
+
+console.log("MONGODOB_URI = " + process.env.MONGODB_URI);
+
 // Database connection
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-/* Temporary sample bids (matching the Bids screenshot)
-const bids = 
-[
-  { id: 1, bidder: 'Sonia Reading', amount: 200000 },
-  { id: 2, bidder: 'Dick Johnson', amount: 202400 },
-  { id: 3, bidder: 'Roland', amount: 203000 },
-];
-*/
+// Temporary sample bids (matching the Bids screenshot)
+// const bids = 
+// [
+//   { id: 1, bidder: 'Sonia Reading', amount: 200000 },
+//   { id: 2, bidder: 'Dick Johnson', amount: 202400 },
+//   { id: 3, bidder: 'Roland', amount: 203000 },
+// ];
 
 // Route for displaying all houses: renders views/index.ejs
 app.get('/', async function (req, res)
@@ -45,35 +61,43 @@ app.get('/', async function (req, res)
   res.render('index', { houses });
 });
 
-// Route to insert a hardcoded test house into MongoDB and reload the home page
-app.get('/house/add', async function (req, res)
+
+// Route for displaying the form to add a new house: renders views/add-house.ejs
+app.get('/house/add', function (req, res)
+{
+  console.log('hit /house/add');
+  res.render('add-house');
+});
+
+//Route for handling the form submission to add a new house: redirects to the home page
+app.post('/house/add', upload.single('image'),  async function (req, res)
 {
   try
   {
-    // Build a new House document with houseInfo.image explicitly set to null
     const newHouse = new House(
     {
       houseInfo:
       {
         address:
         {
-          street: '742 Evergreen Terrace',
-          city: 'Spokane',
-          state: 'WA',
-          zip: '99201',
-          country: 'USA'
+          street: req.body.street,
+          city: req.body.city,
+          state: req.body.state,
+          zip: req.body.zip,
+          country: req.body.country
         },
-        description: 'Charming two-story family home with updated kitchen.',
-        askingPrice: 385000,
-        image: null
+        description: req.body.description,
+        bedrooms: req.body.bedrooms,
+        bathrooms: req.body.bathrooms,
+        sqft: req.body.sqft,
+        askingPrice: req.body.askingPrice,
+        status: req.body.status,
+        image: req.file ? `req.file.filename` : null
       },
       bids: []
     });
 
-    // Save the new house document to the Housing collection
     await newHouse.save();
-
-    // Redirect back to the default route so the updated list renders
     res.redirect('/');
   }
   catch (err)
@@ -82,6 +106,7 @@ app.get('/house/add', async function (req, res)
     res.status(500).send('Error adding house');
   }
 });
+
 
 // Route for deleting a house: redirects to the home page
 app.get('/house/:houseId/delete', async function (req, res)
@@ -112,14 +137,42 @@ app.get('/house/:houseId/bids', async function (req, res)
   }
 });
 
-/*app.get('/house/:houseId/bid/add', function (req, res) 
+// Route for adding bids: Add a bid to a house and redirect to that house's bids page
+app.get('/house/:houseId/bid/add', function (req, res) 
 {
   const { houseId } = req.params;
   res.redirect(`/house/${houseId}/bids`);
 });
-*/
 
-// Route for adding bids: Add a bid to a house and redirect to that house's bids page
+
+app.get('/house/:houseId/bid/:bidId/edit', async function (req, res) 
+{
+  const { houseId, bidId } = req.params;
+  try
+  {
+    const house = await House.findById(houseId);    
+    const bid = house.bids.id(bidId);
+    if (!bid)
+    {
+      return res.status(404).send('Bid not found');
+    }   
+  }
+  catch (err)
+  {
+    console.error('Error fetching bid:', err);
+    res.status(500).send('Error fetching bid');
+  }
+});
+
+
+
+// Route for deleting a bid: Delete a bid from a house and redirect to that house's bids page
+app.get('/house/:houseId/bid/:bidId/delete', function (req, res) 
+{
+  const { houseId } = req.params;
+  res.redirect(`/house/${houseId}/bids`);
+});
+
 app.post('/house/:houseId/bid/add', async function (req, res)
 {
   const { houseId } = req.params;
@@ -140,50 +193,60 @@ app.post('/house/:houseId/bid/add', async function (req, res)
 });
 
 
-// Route for deleting a bid: Delete a bid from a house and redirect to that house's bids page
-app.get('/house/:houseId/bid/:bidId/delete', async function (req, res) 
+app.get('/house/:houseId/edit', async function (req, res)
 {
-  const { houseId, bidId } = req.params;
-
+  const { houseId } = req.params; 
   try
   {
-  // 1. Retrieve the house using the house id passed via the route
     const house = await House.findById(houseId);
-    // 2. Delete the bid using the bid id passed via the route
-    house.bids.pull(bidId);
-    // 3. Perform a save against the house model to update the house
-    await house.save();
-    // Redirect back to that house's bids page
-    res.redirect(`/house/${houseId}/bids`);
+    res.render('edit-house', { house });
   }
   catch (err)
   {
-    console.error('Error deleting bid:', err);
-    res.status(500).send('Error deleting bid');
+    console.error('Error fetching house:', err);
+    res.status(500).send('Error fetching house');
   }
-  res.redirect(`/house/${houseId}/bids`);
 });
 
-
-
-
-app.get('/house/:houseId/bid/add', async function (req, res)
+app.post('/house/:houseId/edit', upload.single('image'), async function (req, res)
 {
   const { houseId } = req.params;
-  const { name, amount } = req.body;
-
   try
   {
+    console.log('POST body:', req.body);
     const house = await House.findById(houseId);
-    house.bids.push({ name, amount });
+    if (!house) 
+    {
+      return res.status(404).send('House not found');
+    }
+
+    // Update the fields from req.body (use whatever field names your schema has)
+
+    house.houseInfo.address.street = req.body.street;
+    house.houseInfo.address.city = req.body.city;
+    house.houseInfo.address.state = req.body.state;
+    house.houseInfo.address.zip = req.body.zip;
+    house.houseInfo.address.country = req.body.country;
+    house.houseInfo.askingPrice = req.body.askingPrice;
+    house.houseInfo.status = req.body.status;
+    house.houseInfo.description = req.body.description;
+    house.houseInfo.bedrooms = req.body.bedrooms;
+    house.houseInfo.bathrooms = req.body.bathrooms;
+    house.houseInfo.sqft = req.body.sqft;
+
+    // Only overwrite the image if a new file was uploaded
+    if (req.file) {
+      house.houseinfo.image = req.file.filename; // or your image path format
+    }
+
     await house.save();
-    res.redirect(`/house/${houseId}/bids`);
-  }
-  catch (err)
-  {
-    console.error('Error adding bid:', err);
-    res.status(500).send('Error adding bid');
-  }
+    res.redirect('/'); // or `/house/${house._id}` if you have a detail page
+    }
+    catch (err)
+    {
+    console.error('Error updating house:', err);
+    res.status(500).send('Error updating house');
+    } 
 });
 
 app.listen(PORT, () => {

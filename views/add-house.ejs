@@ -1,0 +1,52 @@
+<card%- include('partials/header') %>
+
+    <div class="row mt-4">
+      <div class="col-md-6">
+        <card class="card-body">
+            <h2 class="card-title"><h2>Add a New House</h2>
+                <form action="/house/add" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                    <label for="image" class="form-label">Upload house image:</label>
+                     <input type="file" name="image" class="form-control" id="image" accept=".jpg,.jpeg,.png,.gif" />
+                    </div><br/>
+                    <label for="street" class="form-label">Street</label>
+                    <input type="text" name="street" class="form-control" id="street" required /><br/>
+
+                    <label for="city" class="form-label">City</label>
+                    <input type="text" name="city" class="form-control" id="city" required /><br/>
+                    <label for="state" class="form-label">State</label>
+                    <input type="text" name="state" class="form-control" id="state" /><br/>
+                    <label for="zip" class="form-label">Zip Code</label>
+                    <input type="text" name="zip" class="form-control" id="zip" /><br/>
+                    <label for="country" class="form-label">Country</label>
+                    <input type="text" name="country" class="form-control" id="country" value="USA" required /><br/>
+                    <label for="bedrooms" class="form-label">Number of Bedrooms</label>
+                    <input type="number" name="bedrooms" class="form-control" id="bedrooms" 
+                    value="1" min="1" max="20" required /><br/>
+                    <label for="bathrooms" class="form-label">Number of Bathrooms</label>
+                    <input type="number" name="bathrooms" class="form-control" id="bathrooms" 
+                    value="1" min="1" max="8" step="0.5" required /><br/>   
+                    <label for="sqft" class="form-label">Square Feet</label>
+                    <input type="number" name="sqft" class="form-control" id="sqft" min="0" value="<%= house.houseInfo.sqft %>" step="any"/><br/>
+                    <label for="askingPrice" class="form-label">Asking Price</label>
+                    <input type="number" name="askingPrice" class="form-control" id="askingPrice" min="0" value="<%= house.houseInfo.askingPrice %>" step="any" /><br/>
+
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea name="description" class="form-control" id="description"></textarea>
+                </div>
+                <label for="status" class="form-label">Status</label>
+                <select name="status" class="form-select" id="status">
+                    <option value="Active" selected>Active</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Sold">Sold</option>
+                </select><br/>
+                <button type="submit" class="btn btn-primary">Add House</button>
+                <button type="reset" class="btn btn-secondary">Reset</button>
+                <button type="button" class="btn btn-secondary" onclick="window.location='/';">Cancel</button>
+                </form>
+
+        </card>
+      </div>
+    </div>

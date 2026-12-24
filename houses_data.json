@@ -1,0 +1,169 @@
+[{
+  "_id": {
+    "$oid": "673902c5c94064c9e2faeb00"
+  },
+  "houseInfo": {
+    "address": {
+      "street": "12 Valley of Kings",
+      "city": "Geneva",
+      "country": "Switzerland"
+    },
+    "description": "A superb detached Victorian property on one of the town's finest roads, within easy reach of Barnes Village. The property has in excess of 6000 sq/ft of accommodation, a driveway and landscaped garden.",
+    "askingPrice": 900000,
+    "image": "673902c5c94064c9e2faeb00.jpeg"
+  },
+  "bids": [
+    {
+      "_id": {
+        "$oid": "673903051e0b0939d9635831"
+      },
+      "name": "Sonia Reading",
+      "amount": 200000
+    },
+    {
+      "_id": {
+        "$oid": "6739030aa5759b3e9ce13778"
+      },
+      "name": "Dick Johnson",
+      "amount": 202400
+    },
+    {
+      "_id": {
+        "$oid": "673903115cd944143bbfd2db"
+      },
+      "name": "Roland",
+      "amount": 203000
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "67390348577ab37152084f56"
+  },
+  "houseInfo": {
+    "address": {
+      "street": "89 Road of Forks",
+      "city": "Bern",
+      "country": "Switzerland"
+    },
+    "description": "This impressive family home, which dates back to approximately 1840, offers original period features throughout and is set back from the road with off street parking for up to six cars and an original Coach House, which has been incorporated into the main house to provide further accommodation.",
+    "askingPrice": 500000,
+    "image": "67390348577ab37152084f56.jpeg"
+  },
+  "bids": [
+    {
+      "_id": {
+        "$oid": "6739035662272b243fe56407"
+      },
+      "name": "Mohammed Vahls",
+      "amount": 302400
+    },
+    {
+      "_id": {
+        "$oid": "6739035cf6f3d857244e0d01"
+      },
+      "name": "Jane Williams",
+      "amount": 310500
+    },
+    {
+      "_id": {
+        "$oid": "67390363f6297865157fb149"
+      },
+      "name": "John Kepler",
+      "amount": 315400
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6739036a4eead7f30e1b126b"
+  },
+  "houseInfo": {
+    "address": {
+      "street": "Grote Hof 12",
+      "city": "Amsterdam",
+      "country": "The Netherlands"
+    },
+    "description": "This house has been designed and built to an impeccable standard offering luxurious and elegant living. The accommodation is arranged over four floors comprising a large entrance hall, living room with tall sash windows, dining room, study and WC on the ground floor.",
+    "askingPrice": 200500,
+    "image": "6739036a4eead7f30e1b126b.jpeg"
+  },
+  "bids": [
+    {
+      "_id": {
+        "$oid": "67390374215d43ed2fbd4f67"
+      },
+      "name": "Bill Mentor",
+      "amount": 201000
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6739037d650ba31ff40d8df4"
+  },
+  "houseInfo": {
+    "address": {
+      "street": "Meel Kade 321",
+      "city": "The Hague",
+      "country": "The Netherlands"
+    },
+    "description": "Discreetly situated a unique two storey period home enviably located on the corner of Krom Road and Recht Road offering seclusion and privacy. The house features a magnificent double height reception room with doors leading directly out onto a charming courtyard garden.",
+    "askingPrice": 259500,
+    "image": "6739037d650ba31ff40d8df4.jpeg"
+  },
+  "bids": [
+    {
+      "_id": {
+        "$oid": "6739038885a4903a263fb6c3"
+      },
+      "name": "Melissa Kirk",
+      "amount": 410000
+    },
+    {
+      "_id": {
+        "$oid": "6739038ea997aeb3cd2ecd6b"
+      },
+      "name": "Scott Max",
+      "amount": 450000
+    },
+    {
+      "_id": {
+        "$oid": "67390393d17720f72bb43914"
+      },
+      "name": "Christine James",
+      "amount": 470000
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6739039947993c86ec5247f1"
+  },
+  "houseInfo": {
+    "address": {
+      "street": "Oude Gracht 32",
+      "city": "Utrecht",
+      "country": "The Netherlands"
+    },
+    "description": "This luxurious three bedroom flat is contemporary in style and benefits from the use of a gymnasium and a reserved underground parking space.",
+    "askingPrice": 400500,
+    "image": "6739039947993c86ec5247f1.jpeg"
+  },
+  "bids": [
+    {
+      "_id": {
+        "$oid": "673903a1fa4edd75667892d1"
+      },
+      "name": "Charlotte Max",
+      "amount": 150000
+    },
+    {
+      "_id": {
+        "$oid": "673903a6d8b5740caac9a02a"
+      },
+      "name": "Marcus Scott",
+      "amount": 450000
+    }
+  ]
+}]
